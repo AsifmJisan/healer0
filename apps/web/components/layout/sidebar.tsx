@@ -2,6 +2,9 @@
 
 import { useSidebarStore } from "@/hooks/use-sidebar-store";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { useSession } from "@/lib/auth-client";
+import { fetchDoctorVerificationStatus } from "@/lib/api/doctor";
 import { cn } from "@/lib/utils";
 import { 
   Users, Activity, Calendar, FileText, Settings, ShieldAlert, BookOpen, ShieldCheck, HeartPulse,
@@ -180,6 +183,18 @@ export function Sidebar({ role }: { role?: SystemRole | string }) {
   const isDoctor = resolvedRole === 'doctor' || pathname.startsWith('/doctor');
   const isResearcher = resolvedRole === 'researcher' || pathname.startsWith('/researcher');
 
+  const { data: session } = useSession();
+  const sessionRole = (session?.user as { role?: string } | undefined)?.role;
+  const { data: verificationData } = useQuery({
+    queryKey: ['doctor-verification-status'],
+    queryFn: () => fetchDoctorVerificationStatus(),
+    enabled: isDoctor && !!session?.user && sessionRole !== 'super_admin',
+  });
+  const isDoctorLocked =
+    isDoctor &&
+    sessionRole !== 'super_admin' &&
+    verificationData?.data?.verificationStatus !== 'verified';
+
   // Shared navigation items renderer
   const renderNavContent = (isCollapsed: boolean) => (
     <>
@@ -205,6 +220,7 @@ export function Sidebar({ role }: { role?: SystemRole | string }) {
                 icon={item.icon}
                 label={item.label}
                 isCollapsed={isCollapsed}
+                locked={isDoctorLocked}
               />
             );
           })}
@@ -233,6 +249,7 @@ export function Sidebar({ role }: { role?: SystemRole | string }) {
                 icon={item.icon}
                 label={item.label}
                 isCollapsed={isCollapsed}
+                locked={isDoctorLocked}
               />
             ))}
           </div>
@@ -252,6 +269,7 @@ export function Sidebar({ role }: { role?: SystemRole | string }) {
               icon={item.icon}
               label={item.label}
               isCollapsed={isCollapsed}
+              locked={isDoctorLocked}
             />
           ))}
         </div>
