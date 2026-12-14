@@ -52,7 +52,7 @@ function FilePicker({
       </Label>
       <label
         htmlFor={id}
-        className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-100/80 hover:border-teal-500/60 transition-colors cursor-pointer"
+        className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-dashed border-emerald-300/90 bg-[#edf6f2] hover:bg-[#e3f1eb] hover:border-teal-500/70 transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           {file || existingFileName ? (
@@ -155,19 +155,22 @@ export function DoctorVerificationModal({
     mutation.mutate(formData);
   };
 
+  const inputClassName =
+    "bg-white text-slate-900 placeholder:text-slate-400 border-emerald-200/90 focus-visible:ring-teal-600";
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white text-slate-900 border-slate-200 max-w-2xl">
+      <DialogContent className="doctor-theme bg-[#f6fbf9] text-slate-900 border-emerald-200 max-w-2xl">
         <DialogHeader>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-teal-50 text-teal-700">
+            <div className="p-2 rounded-xl bg-teal-100/80 text-teal-700 border border-teal-200/70">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <DialogTitle className="text-lg font-bold text-slate-900">
                 Psychologist Verification
               </DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
+              <DialogDescription className="text-xs text-slate-600">
                 Submit your clinical credentials for Super Admin verification to unlock your dashboard.
               </DialogDescription>
             </div>
@@ -184,6 +187,7 @@ export function DoctorVerificationModal({
                 id="verif-nid"
                 value={nid}
                 onChange={(e) => setNid(e.target.value)}
+                className={inputClassName}
                 placeholder="Enter your National ID number"
                 required
               />
@@ -197,6 +201,7 @@ export function DoctorVerificationModal({
                 id="verif-name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
+                className={inputClassName}
                 placeholder="Dr. Sarah Jenkins"
                 required
               />
@@ -211,6 +216,7 @@ export function DoctorVerificationModal({
                 type="tel"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
+                className={inputClassName}
                 placeholder="+880 1XXX-XXXXXX"
                 required
               />
@@ -225,6 +231,7 @@ export function DoctorVerificationModal({
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                className={inputClassName}
                 placeholder="doctor@organization.org"
                 required
               />
@@ -239,6 +246,7 @@ export function DoctorVerificationModal({
               id="verif-org"
               value={organizationName}
               onChange={(e) => setOrganizationName(e.target.value)}
+              className={inputClassName}
               placeholder="e.g. National Institute of Mental Health / Hope Wellness Clinic"
               required
             />
@@ -253,6 +261,7 @@ export function DoctorVerificationModal({
                 id="verif-expertise"
                 value={areasOfExpertise}
                 onChange={(e) => setAreasOfExpertise(e.target.value)}
+                className={inputClassName}
                 placeholder="e.g. Clinical Psychology, CBT, Trauma Therapy"
                 required
               />
@@ -269,13 +278,14 @@ export function DoctorVerificationModal({
                 max={80}
                 value={yearsOfExperience}
                 onChange={(e) => setYearsOfExperience(e.target.value)}
+                className={inputClassName}
                 placeholder="e.g. 5"
                 required
               />
             </div>
           </div>
 
-          <div className="space-y-3 pt-1 border-t border-slate-100">
+          <div className="space-y-3 pt-1 border-t border-emerald-200/70">
             <FilePicker
               id="verif-cv"
               label="CV (Curriculum Vitae)"
@@ -310,6 +320,7 @@ export function DoctorVerificationModal({
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={mutation.isPending}
+              className="bg-white text-slate-700 border-emerald-200 hover:bg-emerald-50 hover:text-slate-900"
             >
               Cancel
             </Button>

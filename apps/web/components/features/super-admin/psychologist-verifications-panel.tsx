@@ -27,7 +27,7 @@ import {
   Clock,
   ExternalLink,
   FileText,
-  IdCard,
+  CreditCard,
   Loader2,
   Mail,
   Phone,
@@ -190,7 +190,7 @@ export function PsychologistVerificationsPanel() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                 <div className="flex items-center gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/50">
-                  <IdCard className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <CreditCard className="w-4 h-4 text-muted-foreground shrink-0" />
                   <div className="min-w-0">
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">NID</p>
                     <p className="font-medium truncate">{item.nid}</p>

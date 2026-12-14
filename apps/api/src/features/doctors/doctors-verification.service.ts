@@ -23,7 +23,12 @@ export interface SubmitVerificationInput {
   trainingCertificate: { fileName: string; fileType: string; fileUrl: string };
 }
 
-function sanitizeVerificationRecord(record: typeof doctorVerifications.$inferSelect) {
+function sanitizeVerificationRecord(
+  record: Omit<
+    typeof doctorVerifications.$inferSelect,
+    'cvFileUrl' | 'bscMscCertificateFileUrl' | 'trainingCertificateFileUrl'
+  >,
+) {
   return {
     id: record.id,
     doctorId: record.doctorId,
@@ -162,13 +167,17 @@ export async function getVerificationDocumentService(
   verificationId: string,
   docType: VerificationDocType,
 ) {
-  const record = await db.query.doctorVerifications.findFirst({
-    where: eq(doctorVerifications.id, verificationId),
-  });
-
-  if (!record) return null;
-
   if (docType === 'cv') {
+    const record = await db.query.doctorVerifications.findFirst({
+      where: eq(doctorVerifications.id, verificationId),
+      columns: {
+        userId: true,
+        cvFileName: true,
+        cvFileType: true,
+        cvFileUrl: true,
+      },
+    });
+    if (!record) return null;
     return {
       userId: record.userId,
       fileName: record.cvFileName,
@@ -176,7 +185,18 @@ export async function getVerificationDocumentService(
       fileUrl: record.cvFileUrl,
     };
   }
+
   if (docType === 'bscMscCertificate') {
+    const record = await db.query.doctorVerifications.findFirst({
+      where: eq(doctorVerifications.id, verificationId),
+      columns: {
+        userId: true,
+        bscMscCertificateFileName: true,
+        bscMscCertificateFileType: true,
+        bscMscCertificateFileUrl: true,
+      },
+    });
+    if (!record) return null;
     return {
       userId: record.userId,
       fileName: record.bscMscCertificateFileName,
@@ -184,6 +204,17 @@ export async function getVerificationDocumentService(
       fileUrl: record.bscMscCertificateFileUrl,
     };
   }
+
+  const record = await db.query.doctorVerifications.findFirst({
+    where: eq(doctorVerifications.id, verificationId),
+    columns: {
+      userId: true,
+      trainingCertificateFileName: true,
+      trainingCertificateFileType: true,
+      trainingCertificateFileUrl: true,
+    },
+  });
+  if (!record) return null;
   return {
     userId: record.userId,
     fileName: record.trainingCertificateFileName,
@@ -198,6 +229,11 @@ export async function listAllDoctorVerificationsService(statusFilter?: string) {
       statusFilter && statusFilter !== 'all'
         ? eq(doctorVerifications.status, statusFilter)
         : undefined,
+    columns: {
+      cvFileUrl: false,
+      bscMscCertificateFileUrl: false,
+      trainingCertificateFileUrl: false,
+    },
     orderBy: [desc(doctorVerifications.createdAt)],
   });
 

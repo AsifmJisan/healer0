@@ -212,34 +212,42 @@ export async function getVerificationFileHandler(c: Context) {
     return c.json({ error: 'Bad Request', message: 'Invalid document type.' }, 400);
   }
 
-  const doc = await getVerificationDocumentService(verificationId, docType);
-  if (!doc) {
-    return c.json({ error: 'Not Found', message: 'Document not found.' }, 404);
+  try {
+    const doc = await getVerificationDocumentService(verificationId, docType);
+    if (!doc) {
+      return c.json({ error: 'Not Found', message: 'Document not found.' }, 404);
+    }
+
+    if (doc.userId !== user.id && user.role !== 'super_admin') {
+      return c.json({ error: 'Forbidden', message: 'Access denied.' }, 403);
+    }
+
+    if (doc.fileUrl.startsWith('http://') || doc.fileUrl.startsWith('https://')) {
+      return c.redirect(doc.fileUrl);
+    }
+
+    const marker = ';base64,';
+    const markerIdx = doc.fileUrl.indexOf(marker);
+    if (!doc.fileUrl.startsWith('data:') || markerIdx === -1) {
+      return c.json({ error: 'Not Found', message: 'Invalid stored file format.' }, 404);
+    }
+
+    const contentType = doc.fileUrl.slice(5, markerIdx) || doc.fileType || 'application/octet-stream';
+    const base64Data = doc.fileUrl.slice(markerIdx + marker.length);
+    const buffer = Buffer.from(base64Data, 'base64');
+
+    return new Response(new Uint8Array(buffer), {
+      status: 200,
+      headers: {
+        'Content-Type': contentType,
+        'Content-Length': String(buffer.length),
+        'Content-Disposition': `inline; filename="${encodeURIComponent(doc.fileName)}"`,
+      },
+    });
+  } catch (err: unknown) {
+    logger.error({ err, verificationId, docType }, 'Failed to serve verification document');
+    return c.json({ error: 'Internal Server Error', message: 'Failed to load document.' }, 500);
   }
-
-  if (doc.userId !== user.id && user.role !== 'super_admin') {
-    return c.json({ error: 'Forbidden', message: 'Access denied.' }, 403);
-  }
-
-  if (doc.fileUrl.startsWith('http://') || doc.fileUrl.startsWith('https://')) {
-    return c.redirect(doc.fileUrl);
-  }
-
-  const match = doc.fileUrl.match(/^data:([^;]+);base64,(.+)$/);
-  if (!match) {
-    return c.json({ error: 'Not Found', message: 'Invalid stored file format.' }, 404);
-  }
-
-  const contentType = match[1] || doc.fileType || 'application/octet-stream';
-  const buffer = Buffer.from(match[2], 'base64');
-
-  return new Response(buffer, {
-    status: 200,
-    headers: {
-      'Content-Type': contentType,
-      'Content-Disposition': `inline; filename="${encodeURIComponent(doc.fileName)}"`,
-    },
-  });
 }
 
 export async function listAdminVerificationsHandler(c: Context) {
